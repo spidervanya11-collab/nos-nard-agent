@@ -273,6 +273,25 @@ footer{text-align:center;padding:45px 20px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* MOBILE + TELEGRAM MINI APP FIX */
+#recap{width:100%;height:100vh;height:100dvh;min-height:0;overflow:hidden;isolation:isolate}
+.recap-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity .7s ease}
+#recap.intro-active .recap-video{opacity:.3}
+#recap::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,7,25,.45),rgba(10,7,25,.72))}
+.recap-snow{z-index:2}
+.recap-top{top:env(safe-area-inset-top,0px);padding:12px 15px;z-index:6}
+.recap-content{height:100%;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(75px + env(safe-area-inset-top,0px)) 20px calc(95px + env(safe-area-inset-bottom,0px));z-index:3}
+.slide{width:min(560px,100%);margin:auto;padding:12px 0}
+.slide h1{overflow-wrap:anywhere;font-size:clamp(30px,7vw,65px);line-height:1.12;letter-spacing:-1.5px}
+.slide p{font-size:clamp(14px,4vw,18px);line-height:1.55}
+.big-number{font-size:clamp(55px,14vw,105px);overflow-wrap:anywhere}
+.recap-bottom{bottom:env(safe-area-inset-bottom,0px);z-index:7;padding:12px 15px 18px;gap:10px}
+.recap-nav{min-width:0;flex:1;max-width:180px;padding:14px 10px;font-size:14px}
+.recap-sound{padding:9px 12px;white-space:nowrap;font-size:13px}
+@media(max-width:600px){.recap-content{padding-left:17px;padding-right:17px}.slide-icon{font-size:48px;margin-bottom:12px}.slide-label{font-size:10px;letter-spacing:2px}.recap-bottom{justify-content:space-between}}
+@media(max-height:650px){.recap-content{padding-top:65px;padding-bottom:85px}.slide-icon{font-size:38px;margin-bottom:8px}.slide h1{font-size:clamp(27px,5vw,43px)}.slide p{font-size:14px}.big-number{font-size:60px;margin:8px 0}}
+
 </style>
 </head>
 
@@ -401,11 +420,12 @@ footer{text-align:center;padding:45px 20px;color:var(--muted)}
 
 <!-- ПОЛНОЭКРАННЫЕ ИТОГИ -->
 <div id="recap" aria-hidden="true">
- <video id="recapVideo" class="recap-video" src="https://raw.githubusercontent.com/spidervanya11-collab/nos-nard-agent/main/recap-intro.mp4" playsinline loop preload="auto"></video>
+ <video id="recapVideo" class="recap-video" src="https://res.cloudinary.com/iknvyqpw/video/upload/photo_2026-09-14_21-27-37_1.mp4" playsinline loop preload="auto"></video>
  <div class="recap-snow" id="recapSnow"></div>
 
  <div class="recap-top">
   <div class="recap-progress" id="recapProgress"></div>
+  <button class="recap-sound" id="soundBtn" onclick="toggleRecapSound()">🔊 Звук</button>
   <button class="close-recap" onclick="closeRecap()" aria-label="Закрыть">✕</button>
  </div>
 
@@ -464,6 +484,7 @@ const slides=[
 
 let currentSlide=0;
 let snowStarted=false;
+let recapSoundOn=true;
 
 function makeSnow(){
  if(snowStarted)return;
@@ -506,21 +527,33 @@ function renderSlide(){
 
 function openRecap(){
  const recap=document.getElementById("recap");
+ const video=document.getElementById("recapVideo");
  recap.classList.add("open");
  recap.setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";
  currentSlide=0;
+ recapSoundOn=true;
+ document.getElementById("soundBtn").textContent="🔊 Звук";
  makeSnow();
  renderSlide();
- if(window.Telegram?.WebApp){
-  Telegram.WebApp.expand();
- }
+ video.currentTime=0;
+ video.muted=false;
+ video.play().catch(()=>{
+  video.muted=true;
+  recapSoundOn=false;
+  document.getElementById("soundBtn").textContent="🔇 Без звука";
+ });
+ if(window.Telegram?.WebApp){Telegram.WebApp.expand();}
 }
 
 function closeRecap(){
- document.getElementById("recap").classList.remove("open");
- document.getElementById("recap").setAttribute("aria-hidden","true");
+ const recap=document.getElementById("recap");
+ const video=document.getElementById("recapVideo");
+ recap.classList.remove("open","intro-active");
+ recap.setAttribute("aria-hidden","true");
  document.body.style.overflow="";
+ video.pause();
+ video.currentTime=0;
 }
 
 function toggleRecapSound(){
@@ -528,7 +561,7 @@ function toggleRecapSound(){
  recapSoundOn=!recapSoundOn;
  video.muted=!recapSoundOn;
  document.getElementById("soundBtn").textContent=recapSoundOn?"🔊 Звук":"🔇 Без звука";
- if(recapSoundOn) video.play().catch(()=>{});
+ if(recapSoundOn){video.play().catch(()=>{});}
 }
 
 function nextSlide(){
