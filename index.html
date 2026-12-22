@@ -401,6 +401,7 @@ footer{text-align:center;padding:45px 20px;color:var(--muted)}
 
 <!-- ПОЛНОЭКРАННЫЕ ИТОГИ -->
 <div id="recap" aria-hidden="true">
+ <video id="recapVideo" class="recap-video" src="https://raw.githubusercontent.com/spidervanya11-collab/nos-nard-agent/main/recap-intro.mp4" playsinline loop preload="auto"></video>
  <div class="recap-snow" id="recapSnow"></div>
 
  <div class="recap-top">
@@ -520,6 +521,14 @@ function closeRecap(){
  document.getElementById("recap").classList.remove("open");
  document.getElementById("recap").setAttribute("aria-hidden","true");
  document.body.style.overflow="";
+}
+
+function toggleRecapSound(){
+ const video=document.getElementById("recapVideo");
+ recapSoundOn=!recapSoundOn;
+ video.muted=!recapSoundOn;
+ document.getElementById("soundBtn").textContent=recapSoundOn?"🔊 Звук":"🔇 Без звука";
+ if(recapSoundOn) video.play().catch(()=>{});
 }
 
 function nextSlide(){
